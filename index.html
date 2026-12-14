@@ -8,7 +8,9 @@
 <meta property="og:title" content="VCR Construtora — Casa pronta com EPS">
 <meta property="og:description" content="Sua casa pronta até 50% mais rápido, da fundação ao acabamento.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="images/residencia_entardecer.jpg">
+<meta property="og:image" content="images/compartilhar.jpg">
+<link rel="preload" as="image" href="frames/desktop/f_0001.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="frames/mobile/f_0001.webp" media="(max-width: 760px)">
 <link rel="icon" type="image/png" href="images/vcr_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,9 +21,39 @@
 <div class="vcr-page">
 <div style="background: rgb(13, 13, 13); color: rgb(245, 245, 245); font-family: Inter, sans-serif; font-size: 16px; line-height: 1.6;">
 
-<header style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);"><div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; padding-top: 16px; padding-bottom: 16px;"><img src="images/vcr_logo.png" alt="VCR Construtora e Incorporadora" style="height: clamp(30px, 8vw, 44px); width: auto; display: block; flex: 0 0 auto;"><button type="button" data-cta class="ghost" style="flex: 0 0 auto; min-height: 44px; padding: 0px clamp(12px, 3vw, 20px); font-size: clamp(10px, 2.8vw, 12px); letter-spacing: 0.06em; white-space: nowrap; background: transparent; cursor: pointer;">Falar com especialista</button></div></header>
+<header class="topo"><div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; padding-top: 16px; padding-bottom: 16px;"><img src="images/vcr_logo.png" alt="VCR Construtora e Incorporadora" style="height: clamp(30px, 8vw, 44px); width: auto; display: block; flex: 0 0 auto;"><button type="button" data-cta class="ghost" style="flex: 0 0 auto; min-height: 44px; padding: 0px clamp(12px, 3vw, 20px); font-size: clamp(10px, 2.8vw, 12px); letter-spacing: 0.06em; white-space: nowrap; background: transparent; cursor: pointer;">Falar com especialista</button></div></header>
 
-<section style="position: relative; background: rgb(13, 13, 13);"><div style="position: relative; height: clamp(340px, 46vw, 660px); overflow: hidden;"><img src="images/residencia_entardecer.jpg" alt="Residência contemporânea ao entardecer" style="position: absolute; inset: 0px; width: 100%; height: 100%; object-fit: cover; object-position: 60% 55%;"><div aria-hidden="true" style="position: absolute; inset: 0px; background: linear-gradient(rgba(13, 13, 13, 0.35) 0%, rgba(13, 13, 13, 0) 30%, rgba(13, 13, 13, 0.25) 62%, rgb(13, 13, 13) 100%);"></div><svg aria-hidden="true" viewBox="0 0 176 170" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" vector-effect="non-scaling-stroke" style="position: absolute; right: 4%; top: 6%; height: 96%; width: auto; opacity: 0.9;"><polygon vector-effect="non-scaling-stroke" points="27,122 0,84 6,76 6,37 33,38 59,0 109,0"></polygon><polygon vector-effect="non-scaling-stroke" points="59,168 32,131 42,114 121,0 172,0"></polygon><rect vector-effect="non-scaling-stroke" x="128" y="110" width="46" height="45"></rect></svg></div><div class="wrap" style="position: relative; margin-top: -72px; padding-bottom: 48px; text-align: center; display: flex; flex-direction: column; align-items: center;"><p style="font: 600 12px / 1.4 Inter, sans-serif; letter-spacing: 0.34em; text-transform: uppercase; color: rgb(201, 203, 207); margin: 0px 0px 22px;">Sistema construtivo em EPS · Casa pronta</p><h1 style="font: 800 clamp(34px, 5vw, 64px) / 1.06 Inter, sans-serif; text-transform: uppercase; letter-spacing: -0.02em; margin: 0px 0px 26px; max-width: 1040px;">Construir sua casa não precisa ser <span class="sv">um processo de estresse e preocupação.</span></h1><p style="font-size: 19px; line-height: 1.6; color: rgb(201, 203, 207); max-width: 720px; margin: 0px 0px 36px;">Com a tecnologia em EPS da VCR, sua casa fica pronta até <strong style="color: rgb(255, 255, 255);">50% mais rápido</strong>, com até <strong style="color: rgb(255, 255, 255);">30% de economia</strong> e mais conforto térmico e acústico. Da fundação ao acabamento, com quem entende do assunto.</p><button type="button" data-cta class="btn" style="cursor: pointer; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-family: Inter, sans-serif; width: 100%; max-width: 580px; justify-content: center; min-height: 66px; border-radius: 999px; font-size: 15px; box-shadow: rgba(214, 216, 219, 0.18) 0px 12px 40px;">Quero construir minha casa com a VCR <span aria-hidden="true">→</span></button></div></section>
+<section class="cine" aria-label="Apresentação">
+<div class="cine-palco">
+<canvas class="cine-canvas" aria-hidden="true"></canvas>
+<div class="cine-vinheta" aria-hidden="true"></div>
+
+<div class="momento" data-de="0" data-ate="0.3">
+<div class="painel-vidro">
+<p class="cine-rotulo">Sistema construtivo em EPS · Casa pronta</p>
+<h1 class="cine-titulo">Construir sua casa não precisa ser <span class="sv">um processo de estresse e preocupação.</span></h1>
+<button type="button" data-cta class="btn" style="cursor: pointer; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-family: Inter, sans-serif;">Quero construir minha casa com a VCR <span aria-hidden="true">→</span></button>
+</div>
+</div>
+
+<div class="momento momento--direita" data-de="0.36" data-ate="0.66">
+<div class="painel-vidro">
+<p class="cine-destaque">Sua casa pronta até <span class="sv">50% mais rápido</span>, com até <span class="sv">30% de economia.</span></p>
+<p class="cine-apoio">Paredes em EPS com mais conforto térmico e acústico.</p>
+</div>
+</div>
+
+<div class="momento momento--centro" data-de="0.72" data-ate="1">
+<div class="painel-vidro">
+<p class="cine-destaque">Da fundação ao acabamento, <span class="sv">com quem entende do assunto.</span></p>
+<button type="button" data-cta class="btn" style="cursor: pointer; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-family: Inter, sans-serif;">Quero meu orçamento gratuito <span aria-hidden="true">→</span></button>
+<p class="cine-nota">Orçamento gratuito · Leva menos de 1 minuto</p>
+</div>
+</div>
+
+<div class="cine-dica" aria-hidden="true"><span></span>role</div>
+</div>
+</section>
 
 <section class="faixa" aria-label="Sobre a VCR" style="border-top: 1px solid rgba(255, 255, 255, 0.08); border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: rgb(8, 8, 8);"><div class="wrap faixa-itens"><p><strong class="sv">+<b data-conta="15">15</b> anos</strong><span>na construção civil</span></p><p><strong class="sv">+<b data-conta="10">10</b> anos</strong><span>construindo com EPS</span></p><p><strong class="sv">Casa pronta</strong><span>da fundação ao acabamento</span></p></div></section>
 

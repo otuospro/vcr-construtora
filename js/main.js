@@ -12,6 +12,84 @@ var PERGUNTAS = [
   { chave: "contato" }
 ];
 
+/* ===== Quadros do vídeo de abertura (160 quadros, 8 s) ===== */
+var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp", mobile: "frames/mobile/f_{n}.webp" };
+
+/* ===== Abertura: o vídeo anda conforme a pessoa rola a página =====
+   Roda mesmo com "reduzir animações" ligado no sistema (pedido do usuário nos outros sites). */
+(function () {
+  var cine = document.querySelector(".cine");
+  var canvas = cine && cine.querySelector(".cine-canvas");
+  if (!cine || !canvas) return;
+  var ctx = canvas.getContext("2d");
+  var total = FRAMES.total;
+  var celular = matchMedia("(max-width: 760px)").matches;
+  var padrao = celular ? FRAMES.mobile : FRAMES.desktop;
+  var src = function (i) { return padrao.replace("{n}", String(i + 1).padStart(4, "0")); };
+  var quadros = new Array(total);
+  var momentos = [].slice.call(cine.querySelectorAll(".momento"));
+  var atual = 0, desenhado = -1;
+
+  function carregar(i) {
+    if (quadros[i]) return quadros[i];
+    var img = new Image();
+    img.decoding = "async";
+    img.src = src(i);
+    img.onload = function () { if (Math.round(atual) === i || desenhado === -1) desenhar(i, true); };
+    return (quadros[i] = img);
+  }
+  // carrega em passadas (1 a cada 8, depois 1 a cada 4...) para cobrir o filme inteiro cedo
+  carregar(0);
+  var fila = [];
+  [8, 4, 2, 1].forEach(function (p) { for (var i = 0; i < total; i += p) if (fila.indexOf(i) < 0) fila.push(i); });
+  var k = 0;
+  (function lote() { for (var n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); })();
+
+  function pronto(i) { return quadros[i] && quadros[i].complete && quadros[i].naturalWidth; }
+  function maisProximo(i) {
+    for (var d = 0; d < total; d++) { if (pronto(i - d)) return i - d; if (pronto(i + d)) return i + d; }
+    return -1;
+  }
+  function ajustar() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = Math.round(canvas.clientHeight * dpr);
+    desenhado = -1;
+    desenhar(Math.round(atual), true);
+  }
+  function desenhar(i, forcar) {
+    var j = maisProximo(i);
+    if (j < 0 || (j === desenhado && !forcar)) return;
+    var img = quadros[j], cw = canvas.width, ch = canvas.height;
+    var e = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // preenche a tela ("cover")
+    var w = img.naturalWidth * e, h = img.naturalHeight * e;
+    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    desenhado = j;
+  }
+  function progresso() {
+    var r = cine.getBoundingClientRect(), curso = cine.offsetHeight - innerHeight;
+    return Math.min(1, Math.max(0, -r.top / (curso || 1)));
+  }
+  function atualizarMomentos(p) {
+    momentos.forEach(function (m) {
+      var de = parseFloat(m.dataset.de || 0), ate = parseFloat(m.dataset.ate || 1);
+      m.classList.toggle("ativo", p >= de && (p < ate || (ate >= 1 && p >= 1)));
+    });
+    cine.classList.toggle("andou", p > 0.02);
+  }
+  function quadro() {
+    var alvo = progresso() * (total - 1);
+    atual += (alvo - atual) * 0.18; // suaviza: sensação de filme, não de slide
+    if (Math.abs(alvo - atual) < 0.05) atual = alvo;
+    desenhar(Math.round(atual));
+    atualizarMomentos(atual / (total - 1));
+    requestAnimationFrame(quadro);
+  }
+  addEventListener("resize", ajustar);
+  ajustar();
+  requestAnimationFrame(quadro);
+})();
+
 (function () {
   var page = document.querySelector(".vcr-page");
 
