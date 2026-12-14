@@ -1,0 +1,160 @@
+/* ===== Número do WhatsApp que recebe os orçamentos ===== */
+var WHATSAPP = "5564999786097";
+
+/* ===== Perguntas do formulário ===== */
+var PERGUNTAS = [
+  { chave: "terreno", q: "Você já possui um terreno para construir?", opcoes: ["Sim, já tenho terreno.", "Estou negociando a compra.", "Ainda estou procurando terreno."] },
+  { chave: "projeto", q: "Você já tem projeto arquitetônico?", opcoes: ["Sim, já aprovado na prefeitura.", "Sim, mas ainda não aprovado.", "Ainda não tenho projeto."] },
+  { chave: "local", q: "Onde pretende construir?", opcoes: ["Condomínio fechado.", "Bairro aberto.", "Área rural.", "Ainda não defini."] },
+  { chave: "cidade" },
+  { chave: "tamanho", q: "Qual será o tamanho aproximado da construção?", opcoes: ["Até 150 m².", "De 151 a 250 m².", "De 251 a 300 m².", "Acima de 300 m².", "Ainda não defini."] },
+  { chave: "prazo", q: "Quando pretende iniciar sua construção?", opcoes: ["Nos próximos 30 dias.", "Entre 2 e 6 meses.", "Entre 6 e 12 meses.", "Mais de 1 ano.", "Ainda estou planejando."] },
+  { chave: "contato" }
+];
+
+(function () {
+  var page = document.querySelector(".vcr-page");
+
+  /* ----- Perguntas frequentes (abre uma, fecha as outras) e botões que abrem o formulário ----- */
+  page.addEventListener("click", function (e) {
+    var t = e.target;
+    var faq = t.closest("[data-faq]");
+    if (faq) {
+      var estavaAberta = faq.getAttribute("aria-expanded") === "true";
+      page.querySelectorAll("[data-faq]").forEach(function (b) {
+        b.setAttribute("aria-expanded", "false");
+        var s = b.querySelector('[aria-hidden="true"] span');
+        if (s) s.textContent = "+";
+        var r = b.nextElementSibling;
+        if (r && r.hasAttribute("data-faq-a")) r.hidden = true;
+      });
+      if (!estavaAberta) {
+        faq.setAttribute("aria-expanded", "true");
+        var s2 = faq.querySelector('[aria-hidden="true"] span');
+        if (s2) s2.textContent = "–";
+        var r2 = faq.nextElementSibling;
+        if (r2) r2.hidden = false;
+      }
+      return;
+    }
+    if (t.closest("[data-cta]")) abrir();
+    var a = t.closest("a");
+    if (a && a.getAttribute("href") === "#") e.preventDefault();
+  });
+
+  /* ----- Vídeos tocam sem som quando aparecem na tela ----- */
+  var io = new IntersectionObserver(function (itens) {
+    itens.forEach(function (it) {
+      var v = it.target;
+      if (it.isIntersecting && it.intersectionRatio >= 0.5) { var p = v.play(); if (p) p.catch(function () {}); }
+      else if (!v.paused) v.pause();
+    });
+  }, { threshold: [0, 0.5] });
+  page.querySelectorAll("video").forEach(function (v) { v.muted = true; io.observe(v); });
+
+  /* ----- Formulário de orçamento ----- */
+  var vazio = function () { return { terreno: "", projeto: "", local: "", cidade: "", tamanho: "", prazo: "", nome: "", whats: "" }; };
+  var etapa = 0, resp = vazio(), erro = {}, quiz = null;
+
+  function digitos(v) { return (v || "").replace(/\D/g, "").slice(0, 11); }
+  function mascara(v) {
+    var d = digitos(v);
+    if (d.length <= 2) return d.length ? "(" + d : "";
+    if (d.length <= 6) return "(" + d.slice(0, 2) + ") " + d.slice(2);
+    if (d.length <= 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+    return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function abrir() {
+    if (quiz) return;
+    quiz = document.createElement("div");
+    quiz.className = "quiz";
+    quiz.setAttribute("role", "dialog");
+    quiz.setAttribute("aria-modal", "true");
+    quiz.setAttribute("aria-label", "Orçamento gratuito");
+    quiz.innerHTML = '<div class="quiz-box"></div>';
+    quiz.addEventListener("click", function (e) { if (e.target === quiz) fechar(); });
+    document.body.appendChild(quiz);
+    desenhar();
+  }
+  function fechar() { if (quiz) { quiz.remove(); quiz = null; } }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechar(); });
+
+  function desenhar() {
+    var box = quiz.querySelector(".quiz-box");
+    var cur = PERGUNTAS[etapa] || { chave: "contato" };
+    var html = '<div class="quiz-top">' +
+      (etapa > 0 && etapa < 7 ? '<button type="button" class="quiz-back" data-q="voltar">← Voltar</button>' : "<span></span>") +
+      '<button type="button" class="quiz-close" aria-label="Fechar" data-q="fechar">×</button></div>';
+
+    if (etapa < 7) {
+      var n = Math.min(etapa + 1, 7);
+      html += '<p class="quiz-label">Etapa ' + n + ' de 7</p><div class="quiz-bar"><div style="width:' + Math.round(n / 7 * 100) + '%"></div></div>';
+    }
+
+    if (cur.opcoes && etapa < 7) {
+      html += "<h3>" + cur.q + '</h3><div class="quiz-opts">';
+      cur.opcoes.forEach(function (o, i) {
+        html += '<button type="button" class="quiz-opt' + (resp[cur.chave] === o ? " on" : "") + '" data-opt="' + i + '"><span>' + o + '</span><span aria-hidden="true">→</span></button>';
+      });
+      html += "</div>";
+    } else if (etapa === 3) {
+      html += "<h3>Em qual cidade/região pretende construir?</h3>" +
+        '<input id="q-cidade" value="' + esc(resp.cidade) + '" placeholder="Ex.: Rio Verde - GO" aria-label="Cidade/região">' +
+        (erro.cidade ? '<p class="quiz-err">Informe a cidade ou região.</p>' : "") +
+        '<button type="button" class="btn" data-q="cidade">Continuar →</button>';
+    } else if (etapa === 6) {
+      html += "<h3>Para onde enviamos sua avaliação?</h3><div class=\"quiz-fields\">" +
+        '<div><p class="quiz-label">Nome completo</p><input id="q-nome" value="' + esc(resp.nome) + '" aria-label="Nome completo" autocomplete="name">' +
+        (erro.nome ? '<p class="quiz-err">Informe nome e sobrenome.</p>' : "") + "</div>" +
+        '<div><p class="quiz-label">WhatsApp</p><input id="q-whats" value="' + esc(resp.whats) + '" inputmode="tel" placeholder="(00) 00000-0000" aria-label="WhatsApp" autocomplete="tel">' +
+        (erro.whats ? '<p class="quiz-err">Informe um WhatsApp válido com DDD.</p>' : "") + "</div></div>" +
+        '<button type="button" class="btn" data-q="fim">Ver resultado →</button>' +
+        '<p class="quiz-lgpd">Seus dados são usados apenas para retornar o contato, conforme a LGPD.</p>';
+    } else if (etapa === 7) {
+      var msg = "Olá! Tenho interesse em construir com a VCR Construtora e gostaria de solicitar um orçamento.\n\nNome: " + resp.nome.trim() +
+        "\nPossui terreno: " + resp.terreno + "\nProjeto arquitetônico: " + resp.projeto + "\nLocal da construção: " + resp.local +
+        "\nCidade/região: " + resp.cidade.trim() + "\nTamanho aproximado: " + resp.tamanho + "\nPrevisão de início: " + resp.prazo +
+        "\n\nGostaria de conversar com a equipe sobre meu projeto.";
+      html += '<div class="quiz-end"><h3>Tudo pronto, <span class="sv">' + esc(resp.nome.trim().split(/\s+/)[0]) + "!</span></h3>" +
+        "<p>Clique abaixo para enviar suas respostas à equipe da VCR pelo WhatsApp e receber a avaliação do seu projeto.</p>" +
+        '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/' + WHATSAPP + "?text=" + encodeURIComponent(msg) + '">Enviar pelo WhatsApp →</a></div>';
+    }
+
+    box.innerHTML = html;
+
+    box.querySelectorAll("[data-opt]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        resp[cur.chave] = cur.opcoes[+b.dataset.opt];
+        b.classList.add("on");
+        setTimeout(function () { etapa++; desenhar(); }, 180);
+      });
+    });
+    var cidade = box.querySelector("#q-cidade");
+    if (cidade) { cidade.addEventListener("input", function () { resp.cidade = cidade.value; }); cidade.focus(); }
+    var nome = box.querySelector("#q-nome");
+    if (nome) nome.addEventListener("input", function () { resp.nome = nome.value; });
+    var whats = box.querySelector("#q-whats");
+    if (whats) whats.addEventListener("input", function () { whats.value = mascara(whats.value); resp.whats = whats.value; });
+
+    box.querySelectorAll("[data-q]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var acao = b.dataset.q;
+        if (acao === "fechar") return fechar();
+        if (acao === "voltar") { etapa = Math.max(0, etapa - 1); erro = {}; }
+        if (acao === "cidade") {
+          if (resp.cidade.trim().length < 2) { erro = { cidade: true }; } else { erro = {}; etapa = 4; }
+        }
+        if (acao === "fim") {
+          var n = resp.nome.trim();
+          erro = {};
+          if (n.split(/\s+/).length < 2 || n.length < 3) erro.nome = true;
+          if (digitos(resp.whats).length < 10) erro.whats = true;
+          if (!Object.keys(erro).length) etapa = 7;
+        }
+        desenhar();
+      });
+    });
+  }
+})();

@@ -1,0 +1,49 @@
+/* ===== Base (o mesmo "zerar estilos" que o projeto do Lovable usava) ===== */
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+html { -webkit-text-size-adjust: 100%; line-height: 1.5; font-family: Inter, sans-serif; }
+body { margin: 0; background: rgb(13, 13, 13); color: rgb(245, 245, 245); }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul { list-style: none; }
+img, svg, video { display: block; vertical-align: middle; }
+img, video { max-width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; background: transparent; border-radius: 0; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* ===== Estilos da página VCR ===== */
+.vcr-page a { color: rgb(214, 216, 219); }
+.vcr-page a:hover { color: rgb(255, 255, 255); }
+.vcr-page .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.vcr-page .eb { display: flex; align-items: center; gap: 14px; font: 600 12px / 1 Inter, sans-serif; letter-spacing: 0.34em; text-transform: uppercase; color: rgb(166, 168, 172); margin: 0 0 20px; }
+.vcr-page .eb::before { content: ""; width: 44px; height: 1px; background: rgb(107, 109, 113); }
+.vcr-page .h2 { font: 800 clamp(30px, 4vw, 48px) / 1.1 Inter, sans-serif; text-transform: uppercase; color: rgb(245, 245, 245); margin: 0 0 20px; letter-spacing: -0.01em; }
+.sv { background: linear-gradient(115deg, rgb(142, 145, 150) 0%, rgb(243, 244, 246) 35%, rgb(164, 167, 171) 55%, rgb(250, 250, 250) 75%, rgb(153, 156, 160) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 32px; border-radius: 999px; border: none; cursor: pointer; background: linear-gradient(115deg, rgb(142, 145, 150) 0%, rgb(243, 244, 246) 35%, rgb(164, 167, 171) 55%, rgb(250, 250, 250) 75%, rgb(153, 156, 160) 100%); font: 800 14px / 1 Inter, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: rgb(17, 17, 17) !important; }
+.btn:hover { filter: brightness(1.08); }
+.vcr-page .ghost { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); font: 700 14px / 1 Inter, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: rgb(245, 245, 245) !important; }
+
+/* ===== Formulário de orçamento (janela com 7 etapas) ===== */
+.quiz { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .75); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: Inter, sans-serif; }
+.quiz-box { position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: #121212; border: 1px solid rgba(255, 255, 255, .12); border-radius: 28px 4px; padding: clamp(24px, 5vw, 40px); color: #f5f5f5; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.quiz-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; min-height: 32px; }
+.quiz-back { color: #a6a8ac; font: 600 13px Inter, sans-serif; }
+.quiz-close { color: #a6a8ac; font-size: 28px; line-height: 1; }
+.quiz-label { font: 600 12px/1.4 Inter, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #a6a8ac; margin: 0 0 10px; }
+.quiz-bar { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .1); margin-bottom: 28px; }
+.quiz-bar div { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #8e9196, #f3f4f6, #a4a7ab); transition: width .3s; }
+.quiz h3 { font: 800 clamp(22px, 3vw, 28px)/1.2 Inter, sans-serif; text-transform: uppercase; color: #f5f5f5; margin: 0 0 24px; }
+.quiz-opts { display: grid; gap: 10px; }
+.quiz-opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 18px; border-radius: 10px; text-align: left; font: 500 15px/1.3 Inter, sans-serif; color: #f5f5f5; background: #1a1a1a; border: 1px solid rgba(255, 255, 255, .14); }
+.quiz-opt.on { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .6); }
+.quiz-opt span:last-child { color: #a6a8ac; }
+.quiz input { width: 100%; min-height: 56px; padding: 0 18px; border-radius: 10px; background: #1a1a1a; border: 1px solid rgba(255, 255, 255, .18); color: #f5f5f5; font: 500 16px Inter, sans-serif; outline: none; }
+.quiz input:focus { border-color: rgba(255, 255, 255, .5); }
+.quiz-err { color: #f08a8a; font-size: 13px; margin: 6px 0 0; }
+.quiz .btn { width: 100%; justify-content: center; margin-top: 20px; }
+.quiz-fields { display: grid; gap: 14px; }
+.quiz-fields .quiz-label { margin-bottom: 8px; }
+.quiz-lgpd { font-size: 12px; color: #8a8c90; margin: 14px 0 0; text-align: center; }
+.quiz-end { text-align: center; }
+.quiz-end p { color: #c9cbcf; margin: 0 0 8px; }
