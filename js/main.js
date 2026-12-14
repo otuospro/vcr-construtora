@@ -13,7 +13,7 @@ var PERGUNTAS = [
 ];
 
 /* ===== Quadros do vídeo de abertura (160 quadros, 8 s) ===== */
-var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=2", mobile: "frames/mobile/f_{n}.webp?v=2" };
+var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=3", mobile: "frames/mobile/f_{n}.webp?v=3" };
 
 /* ===== Abertura: o vídeo anda conforme a pessoa rola a página =====
    Roda mesmo com "reduzir animações" ligado no sistema (pedido do usuário nos outros sites). */
@@ -71,9 +71,11 @@ var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=2", mobile: "fr
     return Math.min(1, Math.max(0, -r.top / (curso || 1)));
   }
   function atualizarMomentos(p) {
-    momentos.forEach(function (m) {
+    momentos.forEach(function (m, i) {
       var de = parseFloat(m.dataset.de || 0), ate = parseFloat(m.dataset.ate || 1);
-      m.classList.toggle("ativo", p >= de && (p < ate || (ate >= 1 && p >= 1)));
+      var on = p >= de && (p < ate || (ate >= 1 && p >= 1));
+      m.classList.toggle("ativo", on);
+      cine.classList.toggle("m" + (i + 1), on); // escurece o lado do vídeo onde está o texto
     });
     cine.classList.toggle("andou", p > 0.02);
   }
