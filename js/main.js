@@ -13,7 +13,7 @@ var PERGUNTAS = [
 ];
 
 /* ===== Quadros do vídeo de abertura (160 quadros, 8 s) ===== */
-var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp", mobile: "frames/mobile/f_{n}.webp" };
+var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=2", mobile: "frames/mobile/f_{n}.webp?v=2" };
 
 /* ===== Abertura: o vídeo anda conforme a pessoa rola a página =====
    Roda mesmo com "reduzir animações" ligado no sistema (pedido do usuário nos outros sites). */
