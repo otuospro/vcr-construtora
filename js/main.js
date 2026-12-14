@@ -409,3 +409,18 @@ var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=3", mobile: "fr
     });
   }
 })();
+
+/* ===== Menu do topo: destaca a seção que está na tela ===== */
+(function () {
+  var links = [].slice.call(document.querySelectorAll(".topo-menu a"));
+  var secoes = links.map(function (a) { return document.querySelector(a.getAttribute("href")); });
+  function marcar() {
+    var linha = innerHeight * 0.35, atual = -1;
+    secoes.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= linha) atual = i; });
+    // depois das Dúvidas (chamada final e rodapé) nada fica marcado
+    if (atual === secoes.length - 1 && secoes[atual].getBoundingClientRect().bottom < linha) atual = -1;
+    links.forEach(function (a, i) { a.classList.toggle("atual", i === atual); });
+  }
+  addEventListener("scroll", marcar, { passive: true });
+  marcar();
+})();
