@@ -42,6 +42,23 @@ var PERGUNTAS = [
     if (a && a.getAttribute("href") === "#") e.preventDefault();
   });
 
+  /* ----- Botão fixo no celular: aparece depois que o botão do topo sai da tela
+           e some quando a chamada final ou o rodapé aparecem ----- */
+  var barra = document.querySelector(".barra-cel");
+  if (barra) {
+    barra.addEventListener("click", function (e) { if (e.target.closest("[data-cta]")) abrir(); });
+    var botaoTopo = page.querySelectorAll("section")[0].querySelector("[data-cta]");
+    var fim = page.querySelector("footer").previousElementSibling;
+    var atualizar = function () {
+      var passouTopo = botaoTopo.getBoundingClientRect().bottom < 0;
+      var chegouFim = fim.getBoundingClientRect().top < window.innerHeight;
+      barra.classList.toggle("on", passouTopo && !chegouFim);
+    };
+    window.addEventListener("scroll", atualizar, { passive: true });
+    window.addEventListener("resize", atualizar);
+    atualizar();
+  }
+
   /* ----- Vídeos tocam sem som quando aparecem na tela ----- */
   var io = new IntersectionObserver(function (itens) {
     itens.forEach(function (it) {
