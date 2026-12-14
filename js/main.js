@@ -90,6 +90,83 @@ var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp", mobile: "frames
   requestAnimationFrame(quadro);
 })();
 
+/* ===== Vídeos que andam com a rolagem dentro das seções (ex.: a parede montando) =====
+   O filme começa quando a figura entra na tela e termina quando ela passa do meio para cima. */
+(function () {
+  var celular = matchMedia("(max-width: 760px)").matches;
+  document.querySelectorAll(".filme-rolagem").forEach(function (fig) {
+    var canvas = fig.querySelector("canvas"), ctx = canvas.getContext("2d");
+    var total = Number(fig.dataset.total);
+    var padrao = celular ? fig.dataset.mobile : fig.dataset.desktop;
+    var quadros = new Array(total), atual = 0, desenhado = -1, iniciou = false;
+    var src = function (i) { return padrao.replace("{n}", String(i + 1).padStart(4, "0")); };
+
+    function carregar(i) {
+      if (quadros[i]) return;
+      var img = new Image();
+      img.decoding = "async";
+      img.src = src(i);
+      img.onload = function () { if (desenhado === -1 || Math.round(atual) === i) desenhar(i, true); };
+      quadros[i] = img;
+    }
+    function carregarTudo() {
+      if (iniciou) return;
+      iniciou = true;
+      carregar(0);
+      var fila = [];
+      [8, 4, 2, 1].forEach(function (p) { for (var i = 0; i < total; i += p) if (fila.indexOf(i) < 0) fila.push(i); });
+      var k = 0;
+      (function lote() { for (var n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); })();
+    }
+    function pronto(i) { return quadros[i] && quadros[i].complete && quadros[i].naturalWidth; }
+    function desenhar(i, forcar) {
+      var j = -1;
+      for (var d = 0; d < total; d++) { if (pronto(i - d)) { j = i - d; break; } if (pronto(i + d)) { j = i + d; break; } }
+      if (j < 0 || (j === desenhado && !forcar)) return;
+      var img = quadros[j], cw = canvas.width, ch = canvas.height;
+      var e = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+      var w = img.naturalWidth * e, h = img.naturalHeight * e;
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      desenhado = j;
+    }
+    function ajustar() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      desenhado = -1;
+      desenhar(Math.round(atual), true);
+    }
+    var trilho = fig.closest(".filme-trilho");
+    function progresso() {
+      var vh = innerHeight, r;
+      if (trilho) { // vídeo parado na tela: anda do começo ao fim enquanto o trilho passa
+        r = trilho.getBoundingClientRect();
+        var f = fig.getBoundingClientRect(), topoFixo = parseFloat(getComputedStyle(fig).top) || 0;
+        var curso = trilho.offsetHeight - fig.offsetHeight;
+        return Math.min(1, Math.max(0, (topoFixo - r.top) / (curso || 1)));
+      }
+      r = fig.getBoundingClientRect();
+      var ini = vh * 0.9, fim = vh * 0.5 - r.height;
+      return Math.min(1, Math.max(0, (ini - r.top) / (ini - fim)));
+    }
+    var visivel = false;
+    new IntersectionObserver(function (e) { if (e[0].isIntersecting) carregarTudo(); }, { rootMargin: "800px 0px" }).observe(fig);
+    new IntersectionObserver(function (e) { visivel = e[0].isIntersecting; }).observe(fig);
+    function quadro() {
+      if (visivel) {
+        var alvo = progresso() * (total - 1);
+        atual += (alvo - atual) * 0.2;
+        if (Math.abs(alvo - atual) < 0.05) atual = alvo;
+        desenhar(Math.round(atual));
+      }
+      requestAnimationFrame(quadro);
+    }
+    addEventListener("resize", ajustar);
+    ajustar();
+    requestAnimationFrame(quadro);
+  });
+})();
+
 (function () {
   var page = document.querySelector(".vcr-page");
 

@@ -195,3 +195,24 @@ html { scroll-padding-top: 72px; scroll-behavior: smooth; }
   .topo-cta { height: 38px; padding: 0 14px; font-size: 11px; letter-spacing: .06em; }
   html { scroll-padding-top: 60px; }
 }
+
+/* ===== Vídeo da parede montando conforme a rolagem ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.filme-rolagem { position: relative; margin: 0; width: 100%; aspect-ratio: 1248 / 704; background: #000; border-radius: 28px 4px; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+.filme-rolagem canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.parede-camadas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 56px; }
+.parede-camadas > div { transition: opacity .4s; }
+@media (max-width: 760px) {
+  .parede-camadas { grid-template-columns: 1fr; gap: 28px; margin-top: 40px; }
+  .filme-rolagem { border-radius: 20px 4px; }
+}
+/* o vídeo fica parado na tela (centralizado abaixo da barra) enquanto a parede monta */
+.filme-trilho { position: relative; height: 230vh; margin-top: -24px;
+  --w: min(1152px, calc(100vw - 48px), calc((100vh - 150px) * 1248 / 704)); }
+.filme-trilho .filme-rolagem { position: sticky; width: var(--w); margin: 0 auto;
+  top: calc(72px + (100vh - 72px - var(--w) * 704 / 1248) / 2); }
+@media (max-width: 760px) {
+  .filme-trilho { height: 170vh; margin-top: 0; --w: calc(100vw - 48px); }
+  .filme-trilho .filme-rolagem { top: calc(60px + (100vh - 60px - var(--w) * 704 / 1248) / 2); }
+}
