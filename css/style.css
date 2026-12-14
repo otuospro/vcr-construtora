@@ -52,13 +52,14 @@ button { cursor: pointer; }
 .faixa-itens { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 960px !important; padding-top: 32px !important; padding-bottom: 32px !important; text-align: center; }
 .faixa-itens p { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 16px; }
 .faixa-itens p + p { border-left: 1px solid rgba(255, 255, 255, 0.12); }
-.faixa-itens strong { font: 800 clamp(22px, 2.6vw, 32px) / 1 Inter, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
-.faixa-itens span { font-size: 12px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: rgb(166, 168, 172); }
+.faixa-itens strong { font: 800 clamp(22px, 2.6vw, 32px) / 1 Inter, sans-serif; text-transform: uppercase; letter-spacing: -0.01em;  font-variant-numeric: tabular-nums; }
+.faixa-itens strong b { font-weight: inherit; }
+.faixa-itens p > span { font-size: 12px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: rgb(166, 168, 172); }
 @media (max-width: 700px) {
   .faixa-itens { padding-top: 24px !important; padding-bottom: 24px !important; padding-left: 8px !important; padding-right: 8px !important; }
   .faixa-itens p { padding: 0 6px; gap: 6px; }
   .faixa-itens strong { font-size: 15px; white-space: nowrap; }
-  .faixa-itens span { font-size: 10px; letter-spacing: .06em; }
+  .faixa-itens p > span { font-size: 10px; letter-spacing: .06em; }
 }
 
 /* ===== Botão fixo no celular (aparece depois do topo) ===== */
@@ -68,4 +69,24 @@ button { cursor: pointer; }
   .barra-cel.on { transform: none; }
   .barra-cel .btn { width: 100%; justify-content: center; min-height: 54px; padding: 0 18px; font-size: 13px; letter-spacing: .08em; white-space: nowrap; }
   body { padding-bottom: 84px; }
+}
+
+/* ===== Carrossel das obras ===== */
+.carrossel-trilho { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; outline: none; }
+.carrossel-trilho::-webkit-scrollbar { display: none; }
+.carrossel-trilho figure { flex: 0 0 calc((100% - 32px) / 3); height: 420px; scroll-snap-align: start; }
+.carrossel-trilho img { transition: transform .6s; }
+.carrossel-trilho figure:hover img { transform: scale(1.04); }
+.carrossel-nav { display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 28px; }
+.carrossel-seta { width: 48px; height: 48px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); color: #f5f5f5; font-size: 18px; transition: background .2s, border-color .2s; }
+.carrossel-seta:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .6); }
+.carrossel-pontos { display: flex; gap: 8px; }
+.carrossel-pontos button { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .25); transition: width .3s, background .3s; }
+.carrossel-pontos button.on { width: 28px; background: linear-gradient(90deg, #8e9196, #f3f4f6, #a4a7ab); }
+@media (max-width: 900px) {
+  .carrossel-trilho figure { flex-basis: calc((100% - 16px) / 2); height: 380px; }
+}
+@media (max-width: 600px) {
+  .carrossel-trilho { margin: 0 -24px; padding: 0 24px; scroll-padding: 0 24px; }
+  .carrossel-trilho figure { flex-basis: 84%; height: 360px; }
 }

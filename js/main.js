@@ -59,6 +59,83 @@ var PERGUNTAS = [
     atualizar();
   }
 
+  /* ----- Carrossel das obras: setas, pontos e troca automática a cada 4 s ----- */
+  page.querySelectorAll(".carrossel").forEach(function (car) {
+    var trilho = car.querySelector(".carrossel-trilho");
+    var fotos = trilho.querySelectorAll("figure");
+    var pontosBox = car.querySelector(".carrossel-pontos");
+    var pausado = false, timer;
+
+    function porTela() { return Math.max(1, Math.round(trilho.clientWidth / fotos[0].offsetWidth)); }
+    function paginas() { return Math.max(1, fotos.length - porTela() + 1); }
+    function atual() {
+      var x = trilho.scrollLeft, melhor = 0;
+      fotos.forEach(function (f, i) { if (Math.abs(f.offsetLeft - trilho.offsetLeft - x) < Math.abs(fotos[melhor].offsetLeft - trilho.offsetLeft - x)) melhor = i; });
+      return melhor;
+    }
+    function ir(i) {
+      var n = paginas();
+      i = ((i % n) + n) % n;
+      trilho.scrollTo({ left: fotos[i].offsetLeft - fotos[0].offsetLeft, behavior: "smooth" });
+    }
+    function montarPontos() {
+      pontosBox.innerHTML = "";
+      for (var i = 0; i < paginas(); i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "Ir para a foto " + (i + 1));
+        b.dataset.i = i;
+        pontosBox.appendChild(b);
+      }
+      marcar();
+    }
+    function marcar() {
+      var a = Math.min(atual(), paginas() - 1);
+      pontosBox.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("on", i === a); });
+    }
+
+    car.querySelectorAll(".carrossel-seta").forEach(function (b) {
+      b.addEventListener("click", function () { ir(atual() + Number(b.dataset.dir)); });
+    });
+    pontosBox.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) ir(Number(b.dataset.i)); });
+    trilho.addEventListener("scroll", function () { clearTimeout(trilho._t); trilho._t = setTimeout(marcar, 80); }, { passive: true });
+    window.addEventListener("resize", montarPontos);
+
+    // pausa quando o mouse está em cima ou a pessoa está arrastando com o dedo
+    car.addEventListener("mouseenter", function () { pausado = true; });
+    car.addEventListener("mouseleave", function () { pausado = false; });
+    trilho.addEventListener("touchstart", function () { pausado = true; }, { passive: true });
+    trilho.addEventListener("touchend", function () { setTimeout(function () { pausado = false; }, 5000); });
+
+    // só troca sozinho quando o carrossel está na tela
+    new IntersectionObserver(function (e) {
+      clearInterval(timer);
+      if (e[0].isIntersecting) timer = setInterval(function () { if (!pausado) ir(atual() + 1); }, 4000);
+    }, { threshold: 0.4 }).observe(car);
+
+    montarPontos();
+  });
+
+  /* ----- Números da faixa contam de 0 até o valor quando aparecem ----- */
+  var numeros = page.querySelectorAll("[data-conta]");
+  if (numeros.length) {
+    numeros.forEach(function (n) { n.textContent = "0"; });
+    var contar = function (el) {
+      var alvo = Number(el.dataset.conta), dur = 1600, ini = null;
+      var passo = function (t) {
+        if (!ini) ini = t;
+        var p = Math.min(1, (t - ini) / dur);
+        el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(passo);
+      };
+      requestAnimationFrame(passo);
+    };
+    var obs = new IntersectionObserver(function (itens) {
+      itens.forEach(function (it) { if (it.isIntersecting) { contar(it.target); obs.unobserve(it.target); } });
+    }, { threshold: 0.6 });
+    numeros.forEach(function (n) { obs.observe(n); });
+  }
+
   /* ----- Vídeos tocam sem som quando aparecem na tela ----- */
   var io = new IntersectionObserver(function (itens) {
     itens.forEach(function (it) {
