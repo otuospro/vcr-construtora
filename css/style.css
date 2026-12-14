@@ -49,12 +49,16 @@ button { cursor: pointer; }
 .quiz-end p { color: #c9cbcf; margin: 0 0 8px; }
 
 /* ===== Faixa de confiança logo abaixo do topo ===== */
-.faixa-itens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-top: 28px !important; padding-bottom: 28px !important; text-align: center; }
-.faixa-itens p { display: flex; flex-direction: column; gap: 6px; }
-.faixa-itens strong { font: 800 clamp(20px, 2.4vw, 28px) / 1 Inter, sans-serif; text-transform: uppercase; }
-.faixa-itens span { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: rgb(166, 168, 172); }
+.faixa-itens { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 960px !important; padding-top: 32px !important; padding-bottom: 32px !important; text-align: center; }
+.faixa-itens p { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 16px; }
+.faixa-itens p + p { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+.faixa-itens strong { font: 800 clamp(22px, 2.6vw, 32px) / 1 Inter, sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+.faixa-itens span { font-size: 12px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: rgb(166, 168, 172); }
 @media (max-width: 700px) {
-  .faixa-itens { grid-template-columns: repeat(2, 1fr); row-gap: 22px; }
+  .faixa-itens { padding-top: 24px !important; padding-bottom: 24px !important; padding-left: 8px !important; padding-right: 8px !important; }
+  .faixa-itens p { padding: 0 6px; gap: 6px; }
+  .faixa-itens strong { font-size: 15px; white-space: nowrap; }
+  .faixa-itens span { font-size: 10px; letter-spacing: .06em; }
 }
 
 /* ===== Botão fixo no celular (aparece depois do topo) ===== */
