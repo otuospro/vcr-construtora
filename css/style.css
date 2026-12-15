@@ -297,4 +297,6 @@ html { scroll-padding-top: 76px; }
   .cine-titulo { font-size: 30px; line-height: 1.12; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; max-width: 13ch; }
   .cine-titulo .sv { font-weight: 700; color: rgb(205, 208, 213) !important; }
   .cine-destaque { text-wrap: balance; }
+  .momento .btn { width: auto; min-height: 42px; padding: 0 20px; font-size: 11px; letter-spacing: .08em; white-space: nowrap; gap: 8px; }
+  .cine-nota { font-size: 12px; margin-top: 10px; }
 }
