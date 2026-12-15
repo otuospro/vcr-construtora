@@ -320,3 +320,48 @@ html { scroll-padding-top: 76px; }
   .filme-trilho { height: auto; }
   .filme-trilho .filme-rolagem { position: relative; top: auto; }
 }
+
+/* Abertura: "role" só aparece depois que a parede termina de montar; fundo igual ao preto do vídeo */
+.cine-palco { background: #000; }
+.cine-dica { opacity: 0; transition: opacity .6s ease; }
+.cine.montada:not(.andou) .cine-dica { opacity: 1; }
+
+/* Celular: headline igual à do computador (forte + fino) */
+@media (max-width: 760px) { .cine-titulo .sv { font-weight: 300; color: #fff !important; } }
+
+/* Números grandes (+15 / +10 anos) para a contagem aparecer bem */
+.faixa-itens { max-width: 960px !important; padding-top: 72px !important; padding-bottom: 72px !important; }
+.faixa-itens p { gap: 18px; }
+.faixa-itens strong { font-size: clamp(88px, 9vw, 128px); letter-spacing: -.05em; white-space: nowrap; }
+.faixa-itens strong i { font-style: normal; font-size: .26em; font-weight: 600; letter-spacing: 0; }
+.faixa-itens p > span { font-size: 15px; }
+@media (max-width: 760px) {
+  .faixa-itens { padding-top: 52px !important; padding-bottom: 52px !important; }
+  .faixa-itens p { gap: 12px; }
+  .faixa-itens strong { font-size: clamp(60px, 19vw, 84px); }
+  .faixa-itens strong i { display: block; font-size: 20px; margin-top: 8px; }
+  .faixa-itens p > span { font-size: 12px; }
+}
+.faixa-itens p { justify-content: flex-start; }
+/* Celulares estreitos: nada passa da borda */
+@media (max-width: 389px) {
+  .topo-cta { padding: 0 11px; font-size: 9px; letter-spacing: .06em; gap: 6px; }
+  .topo-barra { padding-left: 12px !important; padding-right: 12px !important; gap: 8px !important; }
+  .faixa-itens p > span { font-size: 10.5px; letter-spacing: .03em; }
+}
+
+/* Abertura um pouco mais longa: tempo para o símbolo da VCR */
+.cine { height: 360vh; }
+@media (max-width: 760px) { .cine { height: 320vh; } }
+
+/* Símbolo da VCR ao fundo, dos números até a frase "Você planejou..." */
+.bloco-simbolo { position: relative; background: rgb(10, 10, 10); }
+.bloco-simbolo > section { position: relative; background: none !important; }
+.bloco-simbolo-fundo { position: absolute; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; }
+.bloco-simbolo-svg { position: absolute; right: max(-40px, calc((100% - 1200px) / 2 - 120px)); top: 50%; height: 92%; width: auto; transform: translateY(-50%);
+  stroke: rgba(236, 238, 241, .22); stroke-width: 1; }
+.bloco-simbolo-svg * { vector-effect: non-scaling-stroke; }
+/* celular: o símbolo inteiro acompanha a rolagem */
+@media (max-width: 900px) {
+  .bloco-simbolo-svg { position: sticky; display: block; top: 22vh; right: auto; height: auto; width: 100%; margin: 24px 0; transform: none; }
+}

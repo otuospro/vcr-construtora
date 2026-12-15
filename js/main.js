@@ -12,8 +12,10 @@ var PERGUNTAS = [
   { chave: "contato" }
 ];
 
-/* ===== Quadros do vídeo de abertura (152 quadros: parede de EPS vira a casa pronta) ===== */
-var FRAMES = { total: 152, desktop: "frames/desktop/f_{n}.webp?v=6", mobile: "frames/mobile/f_{n}.webp?v=6" };
+/* ===== Quadros do vídeo de abertura =====
+   Os primeiros "intro" quadros (as camadas da parede se juntando) rodam sozinhos ao abrir o site;
+   o restante (a parede vira a casa pronta) anda com a rolagem. */
+var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "frames/desktop/f_{n}.webp?v=13", mobile: "frames/mobile/f_{n}.webp?v=13" };
 
 /* ===== Abertura: o vídeo anda conforme a pessoa rola a página =====
    Roda mesmo com "reduzir animações" ligado no sistema (pedido do usuário nos outros sites). */
@@ -29,6 +31,7 @@ var FRAMES = { total: 152, desktop: "frames/desktop/f_{n}.webp?v=6", mobile: "fr
   var quadros = new Array(total);
   var momentos = [].slice.call(cine.querySelectorAll(".momento"));
   var atual = 0, desenhado = -1;
+  var fimIntro = FRAMES.intro - 1, intro = 0, rolado = 0, antes = 0, nasceu = performance.now(), tocando = false;
 
   function carregar(i) {
     if (quadros[i]) return quadros[i];
@@ -38,9 +41,10 @@ var FRAMES = { total: 152, desktop: "frames/desktop/f_{n}.webp?v=6", mobile: "fr
     img.onload = function () { if (Math.round(atual) === i || desenhado === -1) desenhar(i, true); };
     return (quadros[i] = img);
   }
-  // carrega em passadas (1 a cada 8, depois 1 a cada 4...) para cobrir o filme inteiro cedo
+  // primeiro a parte que roda sozinha; depois o resto em passadas (1 a cada 8, 1 a cada 4...)
   carregar(0);
   var fila = [];
+  [4, 2, 1].forEach(function (p) { for (var i = 0; i <= fimIntro; i += p) if (fila.indexOf(i) < 0) fila.push(i); });
   [8, 4, 2, 1].forEach(function (p) { for (var i = 0; i < total; i += p) if (fila.indexOf(i) < 0) fila.push(i); });
   var k = 0;
   (function lote() { for (var n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); })();
@@ -57,13 +61,49 @@ var FRAMES = { total: 152, desktop: "frames/desktop/f_{n}.webp?v=6", mobile: "fr
     desenhado = -1;
     desenhar(Math.round(atual), true);
   }
+  /* ----- Símbolo da VCR na passagem da parede para a casa -----
+     O contorno se desenha no escuro, a casa aparece dentro dele (como no site da VCR) e depois a tela toda clareia. */
+  var FORMAS = [
+    [[27, 122], [0, 84], [5, 76], [5, 36], [27, 36], [27, 45], [57, 0], [109, 0]],
+    [[58, 168], [31, 128], [117, 0], [173, 0]],
+    [[128, 110], [174, 110], [174, 155], [128, 155]]
+  ];
+  var CASA = FRAMES.casa, ultimoG = -1;
+  function suave(a, b, v) { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }
+  function simbolo(g) { // g = posição no filme, contada a partir do 1º quadro da casa
+    if (g < -14 || g > 46) return;
+    var cw = canvas.width, ch = canvas.height, dpr = cw / canvas.clientWidth;
+    var contorno = suave(-7, 8, g), dentro = suave(4, 17, g), fora = suave(20, 44, g);
+    var esc = Math.min(cw * 0.74 / 174, ch * 0.62 / 168) * (1 + 0.28 * suave(-14, 46, g));
+    var ox = cw / 2 - 87 * esc, oy = ch * 0.53 - 84 * esc;
+    var caminho = function (f) { f.forEach(function (p, n) { ctx[n ? "lineTo" : "moveTo"](ox + p[0] * esc, oy + p[1] * esc); }); ctx.closePath(); };
+    if (g >= 0) {
+      ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(fora, 0.1 * dentro)) + ")"; // fora do símbolo
+      ctx.beginPath(); ctx.rect(0, 0, cw, ch); FORMAS.forEach(caminho); ctx.fill("evenodd");
+      if (dentro < 1) { ctx.fillStyle = "rgba(0,0,0," + (1 - dentro) + ")"; ctx.beginPath(); FORMAS.forEach(caminho); ctx.fill(); }
+    }
+    ctx.strokeStyle = "rgba(236,238,241," + 0.9 * (1 - suave(24, 44, g)) + ")";
+    ctx.lineWidth = 1.5 * dpr;
+    FORMAS.forEach(function (f) {
+      var t = 0;
+      f.forEach(function (p, n) { var q = f[(n + 1) % f.length]; t += Math.hypot(q[0] - p[0], q[1] - p[1]) * esc; });
+      ctx.setLineDash(contorno < 1 ? [t * contorno, t] : []);
+      ctx.beginPath(); caminho(f); if (contorno > 0) ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
   function desenhar(i, forcar) {
+    var g = atual - CASA, noSimbolo = g > -16 && g < 48 && Math.abs(g - ultimoG) > 0.01;
     var j = maisProximo(i);
-    if (j < 0 || (j === desenhado && !forcar)) return;
+    if (j < 0 || (j === desenhado && !forcar && !noSimbolo)) return;
+    ultimoG = g;
     var img = quadros[j], cw = canvas.width, ch = canvas.height;
     var e = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // preenche a tela ("cover")
     var w = img.naturalWidth * e, h = img.naturalHeight * e;
     ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    if (g < 0 && j >= CASA) { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cw, ch); }
+    simbolo(g);
     desenhado = j;
   }
   function progresso() {
@@ -79,12 +119,28 @@ var FRAMES = { total: 152, desktop: "frames/desktop/f_{n}.webp?v=6", mobile: "fr
     });
     cine.classList.toggle("andou", p > 0.02);
   }
-  function quadro() {
-    var alvo = progresso() * (total - 1);
-    atual += (alvo - atual) * 0.18; // suaviza: sensação de filme, não de slide
-    if (Math.abs(alvo - atual) < 0.05) atual = alvo;
+  function introPronta() {
+    var n = 0;
+    for (var i = 0; i <= fimIntro; i++) if (pronto(i)) n++;
+    return n >= fimIntro * 0.9;
+  }
+  function quadro(agora) {
+    var dt = Math.min(0.1, Math.max(0, (agora - antes) / 1000)), alvo = progresso();
+    antes = agora;
+    if (intro < fimIntro) {
+      // espera os quadros chegarem (no máximo 4 s) para a parede montar sem engasgar
+      if (!tocando && (introPronta() || agora - nasceu > 4000 || alvo > 0.01)) tocando = true;
+      if (alvo > 0.3) intro = fimIntro; // a página já abriu rolada: não precisa montar
+      else if (tocando) intro = Math.min(fimIntro, intro + dt * fimIntro / FRAMES.introSegundos * (alvo > 0.01 ? 4 : 1)); // rolou antes do fim: acelera
+      atual = intro;
+    } else {
+      rolado += (alvo - rolado) * 0.18; // suaviza: sensação de filme, não de slide
+      if (Math.abs(alvo - rolado) < 0.0003) rolado = alvo;
+      atual = fimIntro + rolado * (total - 1 - fimIntro);
+    }
     desenhar(Math.round(atual));
-    atualizarMomentos(atual / (total - 1));
+    atualizarMomentos(rolado);
+    cine.classList.toggle("montada", intro >= fimIntro); // só então aparece o "role"
     requestAnimationFrame(quadro);
   }
   addEventListener("resize", ajustar);
@@ -278,18 +334,18 @@ var FRAMES = { total: 152, desktop: "frames/desktop/f_{n}.webp?v=6", mobile: "fr
   if (numeros.length) {
     numeros.forEach(function (n) { n.textContent = "0"; });
     var contar = function (el) {
-      var alvo = Number(el.dataset.conta), dur = 1600, ini = null;
+      var alvo = Number(el.dataset.conta), dur = 2400, ini = null;
       var passo = function (t) {
         if (!ini) ini = t;
         var p = Math.min(1, (t - ini) / dur);
-        el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 3)));
+        el.textContent = Math.round(alvo * (1 - Math.pow(1 - p, 2)));
         if (p < 1) requestAnimationFrame(passo);
       };
       requestAnimationFrame(passo);
     };
     var obs = new IntersectionObserver(function (itens) {
       itens.forEach(function (it) { if (it.isIntersecting) { contar(it.target); obs.unobserve(it.target); } });
-    }, { threshold: 0.6 });
+    }, { threshold: 0.6, rootMargin: "0px 0px -18% 0px" }); // começa quando já está bem visível
     numeros.forEach(function (n) { obs.observe(n); });
   }
 
