@@ -199,15 +199,15 @@ var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=3", mobile: "fr
     if (a && a.getAttribute("href") === "#") e.preventDefault();
   });
 
-  /* ----- Botão fixo no celular: aparece depois que o botão do topo sai da tela
+  /* ----- Botão fixo no celular: aparece depois que a abertura termina
            e some quando a chamada final ou o rodapé aparecem ----- */
   var barra = document.querySelector(".barra-cel");
   if (barra) {
     barra.addEventListener("click", function (e) { if (e.target.closest("[data-cta]")) abrir(); });
-    var botaoTopo = page.querySelectorAll("section")[0].querySelector("[data-cta]");
+    var abertura = page.querySelectorAll("section")[0];
     var fim = page.querySelector("footer").previousElementSibling;
     var atualizar = function () {
-      var passouTopo = botaoTopo.getBoundingClientRect().bottom < 0;
+      var passouTopo = abertura.getBoundingClientRect().bottom < window.innerHeight * 0.5;
       var chegouFim = fim.getBoundingClientRect().top < window.innerHeight;
       barra.classList.toggle("on", passouTopo && !chegouFim);
     };

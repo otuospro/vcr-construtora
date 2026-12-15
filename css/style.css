@@ -292,3 +292,7 @@ html { scroll-padding-top: 76px; }
   .topo-cta { height: 38px; padding: 0 14px; font-size: 10px; letter-spacing: .1em; gap: 8px; }
   html { scroll-padding-top: 60px; }
 }
+/* Celular: abertura só com os textos, sem botões (o "Falar com especialista" fica na barra do topo) */
+@media (max-width: 760px) {
+  .cine .btn, .cine .cine-nota { display: none !important; }
+}
