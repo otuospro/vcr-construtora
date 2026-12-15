@@ -307,3 +307,10 @@ html { scroll-padding-top: 76px; }
     linear-gradient(to top, rgba(13, 13, 13, .95) 0%, rgba(13, 13, 13, .8) 28%, rgba(13, 13, 13, .35) 48%, rgba(13, 13, 13, 0) 62%),
     linear-gradient(to bottom, rgba(13, 13, 13, .45) 0%, rgba(13, 13, 13, 0) 14%) !important; }
 }
+/* Headline curta no celular (2 linhas) + frase de apoio */
+.so-cel { display: none; }
+@media (max-width: 760px) {
+  span.so-cel { display: inline; }
+  p.so-cel { display: block; }
+  .cine-titulo { font-size: 28px; max-width: none; margin-bottom: 12px; text-wrap: balance; }
+}
