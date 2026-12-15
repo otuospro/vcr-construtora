@@ -12,8 +12,8 @@ var PERGUNTAS = [
   { chave: "contato" }
 ];
 
-/* ===== Quadros do vídeo de abertura (160 quadros, 8 s) ===== */
-var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=3", mobile: "frames/mobile/f_{n}.webp?v=3" };
+/* ===== Quadros do vídeo de abertura (152 quadros: parede de EPS vira a casa pronta) ===== */
+var FRAMES = { total: 152, desktop: "frames/desktop/f_{n}.webp?v=6", mobile: "frames/mobile/f_{n}.webp?v=6" };
 
 /* ===== Abertura: o vídeo anda conforme a pessoa rola a página =====
    Roda mesmo com "reduzir animações" ligado no sistema (pedido do usuário nos outros sites). */
