@@ -308,3 +308,10 @@ html { scroll-padding-top: 76px; }
   .cine-titulo { font-size: 28px; max-width: none; margin-bottom: 12px; text-wrap: balance; }
 }
 @media (max-width: 760px) { .cine .cine-apoio { display: none; } .cine-titulo { margin-bottom: 0; } }
+/* Celular: textos da abertura centralizados */
+@media (max-width: 760px) {
+  .momento, .momento--direita, .momento--centro { text-align: center; }
+  .cine .cine-rotulo { justify-content: center; }
+  .cine-titulo, .cine-destaque { margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 760px) { .cine .cine-rotulo::after { content: ""; width: 24px; height: 1px; background: rgba(255, 255, 255, .6); } }
