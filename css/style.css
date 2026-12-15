@@ -314,3 +314,4 @@ html { scroll-padding-top: 76px; }
   p.so-cel { display: block; }
   .cine-titulo { font-size: 28px; max-width: none; margin-bottom: 12px; text-wrap: balance; }
 }
+@media (max-width: 760px) { .cine .cine-apoio { display: none; } .cine-titulo { margin-bottom: 0; } }
