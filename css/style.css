@@ -292,7 +292,9 @@ html { scroll-padding-top: 76px; }
   .topo-cta { height: 38px; padding: 0 14px; font-size: 10px; letter-spacing: .1em; gap: 8px; }
   html { scroll-padding-top: 60px; }
 }
-/* Celular: abertura só com os textos, sem botões (o "Falar com especialista" fica na barra do topo) */
+/* Celular: headline mais limpa — um peso só, segunda parte em cinza claro, quebras equilibradas */
 @media (max-width: 760px) {
-  .cine .btn, .cine .cine-nota { display: none !important; }
+  .cine-titulo { font-size: 30px; line-height: 1.12; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; max-width: 13ch; }
+  .cine-titulo .sv { font-weight: 700; color: rgb(205, 208, 213) !important; }
+  .cine-destaque { text-wrap: balance; }
 }
