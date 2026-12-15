@@ -71,12 +71,17 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
   var CASA = FRAMES.casa, ultimoG = -1;
   function suave(a, b, v) { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); }
   function simbolo(g) { // g = posição no filme, contada a partir do 1º quadro da casa
-    if (g < -14 || g > 46) return;
+    if (g < -21 || g > 46) return;
     var cw = canvas.width, ch = canvas.height, dpr = cw / canvas.clientWidth;
-    var contorno = suave(-7, 8, g), dentro = suave(4, 17, g), fora = suave(20, 44, g);
-    var esc = Math.min(cw * 0.74 / 174, ch * 0.62 / 168) * (1 + 0.28 * suave(-14, 46, g));
+    var contorno = suave(-21, -2, g), dentro = suave(-10, 8, g), fora = suave(16, 42, g);
+    var esc = Math.min(cw * 0.74 / 174, ch * 0.62 / 168) * (1 + 0.28 * suave(-21, 46, g));
     var ox = cw / 2 - 87 * esc, oy = ch * 0.53 - 84 * esc;
     var caminho = function (f) { f.forEach(function (p, n) { ctx[n ? "lineTo" : "moveTo"](ox + p[0] * esc, oy + p[1] * esc); }); ctx.closePath(); };
+    if (g < 0 && dentro > 0 && pronto(CASA)) { // a placa ainda está apagando: a casa já entra dentro do símbolo
+      var casa = quadros[CASA], e = Math.max(cw / casa.naturalWidth, ch / casa.naturalHeight), w = casa.naturalWidth * e, h = casa.naturalHeight * e;
+      ctx.save(); ctx.beginPath(); FORMAS.forEach(caminho); ctx.clip();
+      ctx.globalAlpha = dentro; ctx.drawImage(casa, (cw - w) / 2, (ch - h) / 2, w, h); ctx.restore();
+    }
     if (g >= 0) {
       ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(fora, 0.1 * dentro)) + ")"; // fora do símbolo
       ctx.beginPath(); ctx.rect(0, 0, cw, ch); FORMAS.forEach(caminho); ctx.fill("evenodd");
@@ -94,7 +99,7 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
   }
 
   function desenhar(i, forcar) {
-    var g = atual - CASA, noSimbolo = g > -16 && g < 48 && Math.abs(g - ultimoG) > 0.01;
+    var g = atual - CASA, noSimbolo = g > -23 && g < 48 && Math.abs(g - ultimoG) > 0.01;
     var j = maisProximo(i);
     if (j < 0 || (j === desenhado && !forcar && !noSimbolo)) return;
     ultimoG = g;
