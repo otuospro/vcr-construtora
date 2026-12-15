@@ -315,3 +315,8 @@ html { scroll-padding-top: 76px; }
   .cine-titulo, .cine-destaque { margin-left: auto; margin-right: auto; }
 }
 @media (max-width: 760px) { .cine .cine-rotulo::after { content: ""; width: 24px; height: 1px; background: rgba(255, 255, 255, .6); } }
+/* Celular: o vídeo da parede não fica preso na tela (evita o espaço vazio em cima); monta enquanto passa */
+@media (max-width: 760px) {
+  .filme-trilho { height: auto; }
+  .filme-trilho .filme-rolagem { position: relative; top: auto; }
+}

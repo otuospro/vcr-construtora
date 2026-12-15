@@ -138,7 +138,7 @@ var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=3", mobile: "fr
       desenhado = -1;
       desenhar(Math.round(atual), true);
     }
-    var trilho = fig.closest(".filme-trilho");
+    var trilho = celular ? null : fig.closest(".filme-trilho"); // no celular o vídeo não fica parado: anda enquanto passa pela tela
     function progresso() {
       var vh = innerHeight, r;
       if (trilho) { // vídeo parado na tela: anda do começo ao fim enquanto o trilho passa
@@ -148,7 +148,7 @@ var FRAMES = { total: 160, desktop: "frames/desktop/f_{n}.webp?v=3", mobile: "fr
         return Math.min(1, Math.max(0, (topoFixo - r.top) / (curso || 1)));
       }
       r = fig.getBoundingClientRect();
-      var ini = vh * 0.9, fim = vh * 0.5 - r.height;
+      var ini = celular ? vh * 0.85 : vh * 0.9, fim = celular ? vh * 0.12 : vh * 0.5 - r.height;
       return Math.min(1, Math.max(0, (ini - r.top) / (ini - fim)));
     }
     var visivel = false;
