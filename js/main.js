@@ -424,7 +424,7 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
         '<div><p class="quiz-label">WhatsApp</p><input id="q-whats" value="' + esc(resp.whats) + '" inputmode="tel" placeholder="(00) 00000-0000" aria-label="WhatsApp" autocomplete="tel">' +
         (erro.whats ? '<p class="quiz-err">Informe um WhatsApp válido com DDD.</p>' : "") + "</div></div>" +
         '<button type="button" class="btn" data-q="fim">Ver resultado →</button>' +
-        '<p class="quiz-lgpd">Seus dados são usados apenas para retornar o contato, conforme a LGPD.</p>';
+        '<p class="quiz-lgpd">Seus dados são usados apenas para retornar o contato, conforme a LGPD. <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></p>';
     } else if (etapa === 7) {
       var msg = "Olá! Tenho interesse em construir com a VCR Construtora e gostaria de solicitar um orçamento.\n\nNome: " + resp.nome.trim() +
         "\nPossui terreno: " + resp.terreno + "\nProjeto arquitetônico: " + resp.projeto + "\nLocal da construção: " + resp.local +
