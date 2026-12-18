@@ -388,6 +388,7 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
     quiz.innerHTML = '<div class="quiz-box"></div>';
     quiz.addEventListener("click", function (e) { if (e.target === quiz) fechar(); });
     document.body.appendChild(quiz);
+    if (window.fbq && !abrir.feito) { abrir.feito = true; fbq("trackCustom", "AbriuFormulario"); }
     desenhar();
   }
   function fechar() { if (quiz) { quiz.remove(); quiz = null; } }
@@ -435,6 +436,10 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
     }
 
     box.innerHTML = html;
+    var envia = box.querySelector(".quiz-end .btn");
+    if (envia) envia.addEventListener("click", function () {
+      if (window.fbq) fbq("track", "Lead", { content_name: "Orçamento WhatsApp", content_category: resp.prazo || "" });
+    });
 
     box.querySelectorAll("[data-opt]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -463,7 +468,7 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
           erro = {};
           if (n.split(/\s+/).length < 2 || n.length < 3) erro.nome = true;
           if (digitos(resp.whats).length < 10) erro.whats = true;
-          if (!Object.keys(erro).length) etapa = 7;
+          if (!Object.keys(erro).length) { etapa = 7; if (window.fbq) fbq("track", "CompleteRegistration", { content_name: "Formulário 7 etapas" }); }
         }
         desenhar();
       });
