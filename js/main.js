@@ -15,7 +15,13 @@ var PERGUNTAS = [
 /* ===== Quadros do vídeo de abertura =====
    Os primeiros "intro" quadros (as camadas da parede se juntando) rodam sozinhos ao abrir o site;
    o restante (a parede vira a casa pronta) anda com a rolagem. */
-var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "frames/desktop/f_{n}.webp?v=13", mobile: "frames/mobile/f_{n}.webp?v=13" };
+var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "frames/desktop/f_{n}.webp?v=30", mobile: "frames/mobile/f_{n}.webp?v=30" };
+
+/* Espera a página carregar (título, fonte e estilo) antes de baixar as centenas de quadros */
+function depoisDeCarregar(f) {
+  if (document.readyState === "complete") f();
+  else addEventListener("load", function () { setTimeout(f, 0); });
+}
 
 /* ===== Abertura: o vídeo anda conforme a pessoa rola a página =====
    Roda mesmo com "reduzir animações" ligado no sistema (pedido do usuário nos outros sites). */
@@ -31,7 +37,7 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
   var quadros = new Array(total);
   var momentos = [].slice.call(cine.querySelectorAll(".momento"));
   var atual = 0, desenhado = -1;
-  var fimIntro = FRAMES.intro - 1, intro = 0, rolado = 0, antes = 0, nasceu = performance.now(), tocando = false;
+  var fimIntro = FRAMES.intro - 1, intro = 0, rolado = 0, antes = 0, nasceu = Infinity, tocando = false;
 
   function carregar(i) {
     if (quadros[i]) return quadros[i];
@@ -47,7 +53,8 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
   [4, 2, 1].forEach(function (p) { for (var i = 0; i <= fimIntro; i += p) if (fila.indexOf(i) < 0) fila.push(i); });
   [8, 4, 2, 1].forEach(function (p) { for (var i = 0; i < total; i += p) if (fila.indexOf(i) < 0) fila.push(i); });
   var k = 0;
-  (function lote() { for (var n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); })();
+  function lote() { for (var n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); }
+  depoisDeCarregar(function () { nasceu = performance.now(); lote(); });
 
   function pronto(i) { return quadros[i] && quadros[i].complete && quadros[i].naturalWidth; }
   function maisProximo(i) {
@@ -115,7 +122,10 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
     var r = cine.getBoundingClientRect(), curso = cine.offsetHeight - innerHeight;
     return Math.min(1, Math.max(0, -r.top / (curso || 1)));
   }
+  var ultimoP = -1;
   function atualizarMomentos(p) {
+    if (p === ultimoP) return;
+    ultimoP = p;
     momentos.forEach(function (m, i) {
       var de = parseFloat(m.dataset.de || 0), ate = parseFloat(m.dataset.ate || 1);
       var on = p >= de && (p < ate || (ate >= 1 && p >= 1));
@@ -146,11 +156,20 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
     desenhar(Math.round(atual));
     atualizarMomentos(rolado);
     cine.classList.toggle("montada", intro >= fimIntro); // só então aparece o "role"
+    rodando = intro < fimIntro || rolado !== alvo; // parado: descansa até a próxima rolagem (poupa bateria)
+    if (rodando) requestAnimationFrame(quadro);
+  }
+  var rodando = false;
+  function acordar() {
+    if (rodando) return;
+    rodando = true;
+    antes = performance.now();
     requestAnimationFrame(quadro);
   }
-  addEventListener("resize", ajustar);
+  addEventListener("scroll", acordar, { passive: true });
+  addEventListener("resize", function () { ajustar(); acordar(); });
   ajustar();
-  requestAnimationFrame(quadro);
+  acordar();
 })();
 
 /* ===== Vídeos que andam com a rolagem dentro das seções (ex.: a parede montando) =====
@@ -175,6 +194,7 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
     function carregarTudo() {
       if (iniciou) return;
       iniciou = true;
+      ajustar();
       carregar(0);
       var fila = [];
       [8, 4, 2, 1].forEach(function (p) { for (var i = 0; i < total; i += p) if (fila.indexOf(i) < 0) fila.push(i); });
@@ -212,21 +232,18 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
       var ini = celular ? vh * 0.85 : vh * 0.9, fim = celular ? vh * 0.12 : vh * 0.5 - r.height;
       return Math.min(1, Math.max(0, (ini - r.top) / (ini - fim)));
     }
-    var visivel = false;
+    var visivel = false, rodando = false;
     new IntersectionObserver(function (e) { if (e[0].isIntersecting) carregarTudo(); }, { rootMargin: "800px 0px" }).observe(fig);
-    new IntersectionObserver(function (e) { visivel = e[0].isIntersecting; }).observe(fig);
-    function quadro() {
-      if (visivel) {
-        var alvo = progresso() * (total - 1);
-        atual += (alvo - atual) * 0.2;
-        if (Math.abs(alvo - atual) < 0.05) atual = alvo;
-        desenhar(Math.round(atual));
-      }
+    new IntersectionObserver(function (e) { visivel = e[0].isIntersecting; if (visivel && !rodando) { rodando = true; requestAnimationFrame(quadro); } }).observe(fig);
+    function quadro() { // só trabalha enquanto o filme está na tela
+      if (!visivel) { rodando = false; return; }
+      var alvo = progresso() * (total - 1);
+      atual += (alvo - atual) * 0.2;
+      if (Math.abs(alvo - atual) < 0.05) atual = alvo;
+      desenhar(Math.round(atual));
       requestAnimationFrame(quadro);
     }
     addEventListener("resize", ajustar);
-    ajustar();
-    requestAnimationFrame(quadro);
   });
 })();
 
@@ -274,7 +291,7 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
     };
     window.addEventListener("scroll", atualizar, { passive: true });
     window.addEventListener("resize", atualizar);
-    atualizar();
+    depoisDeCarregar(atualizar);
   }
 
   /* ----- Carrossel das obras: setas, pontos e troca automática a cada 4 s ----- */
@@ -331,7 +348,9 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
       if (e[0].isIntersecting) timer = setInterval(function () { if (!pausado) ir(atual() + 1); }, 4000);
     }, { threshold: 0.4 }).observe(car);
 
-    montarPontos();
+    // monta os pontos só quando o carrossel está chegando na tela
+    var perto = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { perto.disconnect(); montarPontos(); } }, { rootMargin: "800px 0px" });
+    perto.observe(car);
   });
 
   /* ----- Números da faixa contam de 0 até o valor quando aparecem ----- */
@@ -362,7 +381,11 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
       else if (!v.paused) v.pause();
     });
   }, { threshold: [0, 0.5] });
-  page.querySelectorAll("video").forEach(function (v) { v.muted = true; io.observe(v); });
+  // a capa do vídeo só baixa quando ele está chegando na tela
+  var capas = new IntersectionObserver(function (itens) {
+    itens.forEach(function (it) { if (it.isIntersecting) { it.target.poster = it.target.dataset.poster; capas.unobserve(it.target); } });
+  }, { rootMargin: "1000px 0px" });
+  page.querySelectorAll("video").forEach(function (v) { v.muted = true; io.observe(v); if (v.dataset.poster) capas.observe(v); });
 
   /* ----- Formulário de orçamento ----- */
   var vazio = function () { return { terreno: "", projeto: "", local: "", cidade: "", tamanho: "", prazo: "", nome: "", whats: "" }; };
@@ -488,5 +511,5 @@ var FRAMES = { total: 234, intro: 90, introSegundos: 3.2, casa: 136, desktop: "f
     links.forEach(function (a, i) { a.classList.toggle("atual", i === atual); });
   }
   addEventListener("scroll", marcar, { passive: true });
-  marcar();
+  depoisDeCarregar(marcar);
 })();

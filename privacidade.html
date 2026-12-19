@@ -6,11 +6,10 @@
 <title>Política de privacidade — VCR Construtora</title>
 <meta name="description" content="Como a VCR Construtora e Incorporadora trata os dados enviados por esta página.">
 <link rel="icon" type="image/png" href="images/vcr_logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin>
 <style>
   * { box-sizing: border-box; }
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2"); }
   body { margin: 0; background: #0b0c0e; color: #c9cbcf; font: 400 16px/1.7 Inter, system-ui, sans-serif; }
   .wrap { max-width: 760px; margin: 0 auto; padding: 40px 24px 72px; }
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 28px; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 36px; }
@@ -29,8 +28,15 @@
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];/* O arquivo do Facebook é pesado: baixa no 1º toque/rolagem ou 5 s depois de carregar. Até lá os eventos
+   ficam na fila. Quem sai antes disso tem a visita (PageView) registrada na saída, sem o arquivo. */
+var g=['scroll','pointerdown','pointermove','touchstart','keydown'],o={passive:!0,capture:!0};
+s=function(){if(t)return;t=b.createElement(e);t.async=!0;t.src=v;b.head.appendChild(t);
+g.forEach(function(x){f.removeEventListener(x,s,o)})};
+g.forEach(function(x){f.addEventListener(x,s,o)});
+f.addEventListener('load',function(){setTimeout(s,5000)});
+f.addEventListener('pagehide',function(){if(t)return;t=1;
+fetch('https://www.facebook.com/tr/?id=1643797990319359&ev=PageView&noscript=1&dl='+encodeURIComponent(location.href)+'&rl='+encodeURIComponent(b.referrer),{mode:'no-cors',credentials:'include',keepalive:!0})})}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1643797990319359');
 fbq('track', 'PageView');
@@ -39,7 +45,7 @@ fbq('track', 'PageView');
 <body>
 <div class="wrap">
   <header>
-    <a href="./"><img src="images/vcr_logo.png" alt="VCR Construtora e Incorporadora"></a>
+    <a href="./"><img src="images/vcr_logo.webp" width="420" height="136" alt="VCR Construtora e Incorporadora"></a>
     <a class="voltar" href="./">← Voltar ao site</a>
   </header>
 
